@@ -3,9 +3,6 @@ id: base-python
 version: 1.0.0
 title: Base Python Engineer Standards
 tags: [python, base, standards]
-provides: [python-standards]
-requires: []
-conflicts: []
 license: MIT
 inputs: {}
 ---

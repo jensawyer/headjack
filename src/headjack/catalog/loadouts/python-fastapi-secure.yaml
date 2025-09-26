@@ -1,0 +1,14 @@
+id: python-fastapi-secure
+version: 1.0.0
+title: Python FastAPI — Secure Defaults
+output:
+  filename: AGENTS.md
+  include_metadata: false
+programs:
+  - base-python@1.0.0
+  - skill-fastapi-core@1.0.0
+  - security-cors-strict@1.0.0
+  - security-headers@1.0.0
+  - security-auth-oidc-jwt@1.0.0
+variables: {}
+rules: {}

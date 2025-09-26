@@ -142,6 +142,13 @@ def build(  # noqa: PLR0912, PLR0915, PLR0913
             help="Insert HTML comments marking program boundaries (debug only)",
         ),
     ] = False,
+    validate_compat: Annotated[
+        bool,
+        typer.Option(
+            "--validate-compat/--no-validate-compat",
+            help="Validate requires/conflicts between programs (optional)",
+        ),
+    ] = False,
 ) -> None:
     """Build an AGENTS-style file from a named blueprint (built-in or local)."""
     logger = get_logger("headjack.build")
@@ -219,8 +226,9 @@ def build(  # noqa: PLR0912, PLR0915, PLR0913
             raise typer.BadParameter(str(e)) from e
         programs.append(found)
 
-    # Validate requires/conflicts
-    ValidateService().validate_requires_conflicts(programs)
+    # Optional: validate requires/conflicts if requested
+    if validate_compat:
+        ValidateService().validate_requires_conflicts(programs)
 
     # Render
     # Always exclude header/comments from AGENTS content; enable markers only when requested.

@@ -11,5 +11,6 @@ def test_list_shows_builtins() -> None:
     assert result.exit_code == 0
     assert "Built-in programs:" in result.stdout
     assert "base-python.md" in result.stdout
+    assert "skill-fastapi-core.md" in result.stdout
     assert "Built-in loadouts:" in result.stdout
-    assert "python-fastapi.yaml" in result.stdout
+    assert "python-fastapi-core.yaml" in result.stdout

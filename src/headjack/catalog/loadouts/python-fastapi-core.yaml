@@ -1,0 +1,11 @@
+id: python-fastapi-core
+version: 1.0.0
+title: Python FastAPI Core
+output:
+  filename: AGENTS.md
+  include_metadata: false
+programs:
+  - base-python@1.0.0
+  - skill-fastapi-core@1.0.0
+variables: {}
+rules: {}

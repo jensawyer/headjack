@@ -14,7 +14,7 @@ def test_build_python_fastapi_no_header_snapshot(tmp_path: Path, snapshot: str) 
         app,
         [
             "build",
-            "python-fastapi",
+            "python-fastapi-core",
             "--no-header",
             "--no-emit-trace",
             "-o",
@@ -37,7 +37,7 @@ def test_build_python_fastapi_with_header_snapshot(tmp_path: Path, snapshot: str
         app,
         [
             "build",
-            "python-fastapi",
+            "python-fastapi-core",
             "--no-emit-trace",
             "-o",
             "AGENTS.md",

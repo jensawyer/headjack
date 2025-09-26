@@ -14,7 +14,7 @@ def test_build_with_debug_markers_inserts_comments(tmp_path: Path) -> None:
         app,
         [
             "build",
-            "python-fastapi",
+            "python-fastapi-core",
             "--debug-markers",
             "--no-emit-trace",
             "-o",
@@ -27,4 +27,4 @@ def test_build_with_debug_markers_inserts_comments(tmp_path: Path) -> None:
     out_path = out_dir / "AGENTS.md"
     content = out_path.read_text(encoding="utf-8")
     assert "<!-- Program: base-python@1.0.0 -->" in content
-    assert "<!-- Program: skill-fastapi@1.0.0 -->" in content
+    assert "<!-- Program: skill-fastapi-core@1.0.0 -->" in content

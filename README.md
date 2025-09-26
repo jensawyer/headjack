@@ -63,7 +63,7 @@ Optional config:
 ## Build
 
 ```bash
-headjack build python-fastapi -o AGENTS.md --vars vars.yml --no-header --emit-trace --trace-format json
+headjack build python-fastapi-core -o AGENTS.md --vars vars.yml --emit-trace --trace-format json
 ```
 
 Builds an AGENTS‑style Markdown file from a loadout. Headjack resolves programs in this order: project‑local `.headjack/programs/` first, then built‑in programs packaged with Headjack. Variables are merged in this order: `loadout.variables` < `.headjack/overrides.yml` < `--vars vars.yml`. Unknown placeholders fail the build (unless `--allow-unknown-vars`).
@@ -72,6 +72,7 @@ Output and metadata:
 - The generated Markdown contains only program text (no headers/comments). This avoids burning LLM tokens.
 - Build metadata is written to a sidecar file next to the output (e.g., `AGENTS.md-headjack-trace.json`) recording loadout, programs, and variable keys.
 - Control sidecar behavior with `--emit-trace/--no-emit-trace`, `--trace-path`, and `--trace-format json|yaml`.
+ - Program compatibility checks (requires/conflicts) are optional; enable with `--validate-compat` if your catalog uses them.
 
 Debugging:
 - Use `--debug-markers` to insert HTML comments like `<!-- Program: id@version -->` between program bodies for local inspection. Do not commit outputs with this flag enabled.
@@ -141,7 +142,7 @@ Format can be JSON (default) or YAML via `--trace-format yaml`.
 Build from a blueprint:
 
 ```bash
-uv run headjack build python-fastapi -o Python-API-AGENTS.md
+uv run headjack build python-fastapi-core -o Python-API-AGENTS.md
 ```
 
 Variable overrides:
