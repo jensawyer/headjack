@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import builtins as _builtins
+import json as _json
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -26,7 +29,7 @@ def version() -> None:
     typer.echo(__version__)
 
 
-def list(
+def list_cmd(
     kind: Annotated[str, typer.Option(help="programs|loadouts|all")] = "all",
 ) -> None:
     """List available programs and/or loadouts from built-in and local catalogs."""
@@ -94,7 +97,7 @@ def validate(item: Annotated[str, typer.Argument(help="Program or loadout path o
     logger.info("Validated item", extra={"command": "validate", "item": item})
 
 
-def build(  # noqa: PLR0912, PLR0915
+def build(  # noqa: PLR0912, PLR0915, PLR0913
     loadout: Annotated[str, typer.Argument(help="Loadout id to build")],
     output: Annotated[str | None, typer.Option("-o", "--output", help="Output filename")] = None,
     out_dir: Annotated[Path | None, typer.Option("--out-dir", help="Output directory")] = None,
@@ -105,6 +108,38 @@ def build(  # noqa: PLR0912, PLR0915
         bool,
         typer.Option(
             "--allow-unknown-vars", help="Allow unknown ${var} placeholders without failing"
+        ),
+    ] = False,
+    no_header: Annotated[
+        bool,
+        typer.Option("--no-header", help="Do not include a metadata header in the output file"),
+    ] = False,
+    emit_trace: Annotated[
+        bool,
+        typer.Option(
+            "--emit-trace/--no-emit-trace",
+            help="Write a headjack-trace file next to the output",
+        ),
+    ] = True,
+    trace_path: Annotated[
+        Path | None, typer.Option("--trace-path", help="Where to write the headjack-trace file")
+    ] = None,
+    trace_format: Annotated[
+        str,
+        typer.Option("--trace-format", help="Trace format: json or yaml"),
+    ] = "json",
+    trace_include_variables: Annotated[
+        bool,
+        typer.Option(
+            "--trace-include-variables",
+            help="Include merged variable values in the trace (keys only by default)",
+        ),
+    ] = False,
+    debug_markers: Annotated[
+        bool,
+        typer.Option(
+            "--debug-markers",
+            help="Insert HTML comments marking program boundaries (debug only)",
         ),
     ] = False,
 ) -> None:
@@ -188,7 +223,10 @@ def build(  # noqa: PLR0912, PLR0915
     ValidateService().validate_requires_conflicts(programs)
 
     # Render
-    rendered = RenderService().render(lo, programs)
+    # Always exclude header/comments from AGENTS content; enable markers only when requested.
+    rendered = RenderService().render(
+        lo, programs, include_header=False, include_markers=debug_markers
+    )
     out_name = sanitize_filename(output or lo.output.filename)
     out_dir = out_dir or Path.cwd()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -198,6 +236,42 @@ def build(  # noqa: PLR0912, PLR0915
     logger.info(
         "Build complete", extra={"command": "build", "loadout": loadout, "output": str(out_path)}
     )
+
+    # Emit headjack-trace sidecar (provenance & metadata)
+    if emit_trace:
+        programs_trace = [
+            {
+                "id": pr.id,
+                "version": pr.version,
+                "checksum": pr.checksum,
+            }
+            for pr in programs
+        ]
+        trace: dict[str, Any] = {
+            "tool": "headjack",
+            "version": __version__,
+            "timestamp": datetime.now(UTC).isoformat(),
+            "output_file": str(out_path),
+            "loadout": {"id": lo.id, "version": lo.version, "title": lo.title},
+            "programs": programs_trace,
+        }
+        if trace_include_variables:
+            trace["variables"] = variables
+        else:
+            # Use builtins.list explicitly to avoid any accidental name shadowing
+            trace["variables_keys"] = sorted(_builtins.list(variables.keys()))
+
+        if trace_path is None:
+            # Default: sibling sidecar next to output, hyphenated name
+            if trace_format.lower() == "yaml":
+                trace_path = out_path.with_name(out_path.name + "-headjack-trace.yaml")
+            else:
+                trace_path = out_path.with_name(out_path.name + "-headjack-trace.json")
+        if trace_format.lower() == "yaml":
+            trace_path.write_text(yaml.safe_dump(trace, sort_keys=False), encoding="utf-8")
+        else:
+            trace_path.write_text(_json.dumps(trace, indent=2), encoding="utf-8")
+        typer.echo(f"Wrote trace: {trace_path}")
 
 
 def doctor() -> None:
@@ -355,7 +429,7 @@ def import_program(  # noqa: PLR0913
 
 
 app.command()(version)
-app.command()(list)
+app.command(name="list")(list_cmd)
 app.command()(init)
 app.command()(validate)
 app.command()(build)

@@ -63,10 +63,20 @@ Optional config:
 ## Build
 
 ```bash
-headjack build python-fastapi -o AGENTS.md --vars vars.yml
+headjack build python-fastapi -o AGENTS.md --vars vars.yml --no-header --emit-trace --trace-format json
 ```
 
-Builds an AGENTS‑style Markdown file from a loadout. Headjack resolves programs in this order: project‑local `.headjack/programs/` first, then built‑in programs packaged with Headjack. Variables are merged in this order: `loadout.variables` < `.headjack/overrides.yml` < `--vars vars.yml`. Unknown placeholders fail the build (unless `--allow-unknown-vars`). Output defaults to `AGENTS.md`, or you can pick a name (e.g., `Python-API-AGENTS.md`).
+Builds an AGENTS‑style Markdown file from a loadout. Headjack resolves programs in this order: project‑local `.headjack/programs/` first, then built‑in programs packaged with Headjack. Variables are merged in this order: `loadout.variables` < `.headjack/overrides.yml` < `--vars vars.yml`. Unknown placeholders fail the build (unless `--allow-unknown-vars`).
+
+Output and metadata:
+- The generated Markdown contains only program text (no headers/comments). This avoids burning LLM tokens.
+- Build metadata is written to a sidecar file next to the output (e.g., `AGENTS.md-headjack-trace.json`) recording loadout, programs, and variable keys.
+- Control sidecar behavior with `--emit-trace/--no-emit-trace`, `--trace-path`, and `--trace-format json|yaml`.
+
+Debugging:
+- Use `--debug-markers` to insert HTML comments like `<!-- Program: id@version -->` between program bodies for local inspection. Do not commit outputs with this flag enabled.
+
+Output defaults to `AGENTS.md`, or you can pick a name (e.g., `Python-API-AGENTS.md`). The sidecar name mirrors the chosen file, e.g., `Python-API-AGENTS.md-headjack-trace.json`.
 
 ## List
 
@@ -117,6 +127,17 @@ headjack doctor
 
 Prints environment info and catalog paths (built‑in and local) to help you troubleshoot discovery and resolution.
 
+## Trace (Provenance)
+
+When `--emit-trace` is enabled (default), Headjack writes a sidecar file `<output>.headjack-trace.json` (or `--trace-path`), containing:
+
+- Tool/version, timestamp, output file path
+- Loadout id/version/title
+- Programs (id/version/checksum)
+- Variables: by default only the keys; include values with `--trace-include-variables`
+
+Format can be JSON (default) or YAML via `--trace-format yaml`.
+
 Build from a blueprint:
 
 ```bash
@@ -135,6 +156,19 @@ Run tests and linters:
 uv run pytest -q
 uv run ruff check && uv run mypy
 ```
+
+## Snapshot Testing
+
+The CLI render output is covered by snapshot tests using syrupy. On first run or after intentional output changes, update snapshots with:
+
+```bash
+uv run pytest -q --snapshot-update
+```
+
+Notes:
+- Commit the generated `tests/__snapshots__/*.ambr` files.
+- Tests disable trace emission (`--no-emit-trace`) to keep snapshots deterministic.
+- If a snapshot failure is unexpected, inspect the diff and adjust code or snapshots accordingly.
 
 ## Concepts
 
