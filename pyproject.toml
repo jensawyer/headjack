@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel>=0.43.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "headjack-cli"
+version = "0.1.0"
+description = "Headjack: Compose Markdown facets into AGENTS files via declarative blueprints."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Jennifer Sawyer" }
+]
+keywords = ["cli", "markdown", "facets", "blueprints", "agents", "documentation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Documentation",
+  "Topic :: Software Development :: Build Tools",
+]
+dependencies = [
+  "typer==0.19.2",
+  "pydantic==2.11.9",
+  "PyYAML==6.0.2",
+  "python-frontmatter==1.1.0",
+  "typing-extensions==4.15.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.3",
+  "ruff==0.13.2",
+  "mypy==1.11.2",
+  "pre-commit==3.8.0",
+  "types-PyYAML==6.0.12.20240917"
+]
+
+[project.scripts]
+headjack = "headjack.cli.main:app"
+
+[tool.setuptools]
+include-package-data = true
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+headjack = [
+  "catalog/*",
+  "catalog/**/*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "PL", "RUF"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unreachable = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+no_implicit_optional = true
+show_error_codes = true

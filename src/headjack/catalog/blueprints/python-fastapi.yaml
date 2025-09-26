@@ -1,0 +1,11 @@
+id: python-fastapi
+version: 1.0.0
+title: Python FastAPI Agent Standards
+output:
+  filename: AGENTS.md
+  include_metadata: true
+facets:
+  - base-python@1.0.0
+  - skill-fastapi@1.0.0
+variables: {}
+rules: {}
