@@ -11,10 +11,10 @@ import yaml
 from headjack import __version__
 from headjack.application.render_service import RenderService
 from headjack.application.validate_service import ValidateService
-from headjack.domain.blueprint import Blueprint
+from headjack.domain.loadout import Loadout
 from headjack.infrastructure import catalog_builtin as cb
 from headjack.infrastructure import catalog_fs as cfs
-from headjack.infrastructure.frontmatter_loader import load_facet, load_facet_text
+from headjack.infrastructure.frontmatter_loader import load_program, load_program_text
 from headjack.logging import get_logger
 from headjack.safety import safe_substitute, sanitize_filename, verify_checksum
 
@@ -27,9 +27,9 @@ def version() -> None:
 
 
 def list(
-    kind: Annotated[str, typer.Option(help="facets|blueprints|all")] = "all",
+    kind: Annotated[str, typer.Option(help="programs|loadouts|all")] = "all",
 ) -> None:
-    """List available facets and/or blueprints from built-in and local catalogs."""
+    """List available programs and/or loadouts from built-in and local catalogs."""
     logger = get_logger("headjack.list")
     roots_builtin = cb.builtin_roots()
     roots_local = cfs.local_roots()
@@ -43,17 +43,17 @@ def list(
         except Exception:
             return
 
-    if kind in ("facets", "all"):
-        typer.echo("Built-in facets:")
-        show_paths_any("facets", roots_builtin["facets"])
-        typer.echo("\nLocal facets:")
-        show_paths_any("facets", roots_local["facets"])
+    if kind in ("programs", "all"):
+        typer.echo("Built-in programs:")
+        show_paths_any("programs", roots_builtin["programs"])
+        typer.echo("\nLocal programs:")
+        show_paths_any("programs", roots_local["programs"])
 
-    if kind in ("blueprints", "all"):
-        typer.echo("\nBuilt-in blueprints:")
-        show_paths_any("blueprints", roots_builtin["blueprints"])
-        typer.echo("\nLocal blueprints:")
-        show_paths_any("blueprints", roots_local["blueprints"])
+    if kind in ("loadouts", "all"):
+        typer.echo("\nBuilt-in loadouts:")
+        show_paths_any("loadouts", roots_builtin["loadouts"])
+        typer.echo("\nLocal loadouts:")
+        show_paths_any("loadouts", roots_local["loadouts"])
 
     logger.info("Listed catalog items", extra={"command": "list"})
 
@@ -62,40 +62,40 @@ def init() -> None:
     """Scaffold a local .headjack/ directory with sample folders."""
     logger = get_logger("headjack.init")
     roots = cfs.local_roots()
-    for key in ("facets", "blueprints", "locks"):
+    for key in ("programs", "loadouts", "locks"):
         roots[key].mkdir(parents=True, exist_ok=True)
     (roots["root"] / "overrides.yml").write_text("# variables: {}\n", encoding="utf-8")
     typer.echo(f"Initialized {roots['root']}")
     logger.info("Initialized local catalog", extra={"command": "init", "path": str(roots["root"])})
 
 
-def validate(item: Annotated[str, typer.Argument(help="Facet or blueprint path or id")]) -> None:
-    """Validate a facet (.md) or blueprint (.yaml/.yml) file by path or id."""
+def validate(item: Annotated[str, typer.Argument(help="Program or loadout path or id")]) -> None:
+    """Validate a program (.md) or loadout (.yaml/.yml) file by path or id."""
     logger = get_logger("headjack.validate")
     p = Path(item)
     if p.exists():
         if p.suffix.lower() == ".md":
-            _ = load_facet(p)  # Will raise if invalid
-            typer.echo(f"Facet OK: {p}")
+            _ = load_program(p)
+            typer.echo(f"Program OK: {p}")
         elif p.suffix.lower() in (".yaml", ".yml"):
-            bp = Blueprint.model_validate(yaml.safe_load(p.read_text(encoding="utf-8")))
-            typer.echo(f"Blueprint OK: {bp.id}@{bp.version}")
+            lo = Loadout.model_validate(yaml.safe_load(p.read_text(encoding="utf-8")))
+            typer.echo(f"Loadout OK: {lo.id}@{lo.version}")
         else:
             raise typer.BadParameter("Unsupported file type (use .md or .yaml)")
     else:
         # Try loading a built-in blueprint by id
         roots = cb.builtin_roots()
-        bp_path = roots["blueprints"].joinpath(f"{item}.yaml")
-        if not bp_path.is_file():
+        lo_path = roots["loadouts"].joinpath(f"{item}.yaml")
+        if not lo_path.is_file():
             raise typer.BadParameter(f"Unknown item: {item}")
-        text = bp_path.read_text(encoding="utf-8")
-        bp = Blueprint.model_validate(yaml.safe_load(text))
-        typer.echo(f"Blueprint OK: {bp.id}@{bp.version}")
+        text = lo_path.read_text(encoding="utf-8")
+        lo = Loadout.model_validate(yaml.safe_load(text))
+        typer.echo(f"Loadout OK: {lo.id}@{lo.version}")
     logger.info("Validated item", extra={"command": "validate", "item": item})
 
 
 def build(  # noqa: PLR0912, PLR0915
-    blueprint: Annotated[str, typer.Argument(help="Blueprint id to build")],
+    loadout: Annotated[str, typer.Argument(help="Loadout id to build")],
     output: Annotated[str | None, typer.Option("-o", "--output", help="Output filename")] = None,
     out_dir: Annotated[Path | None, typer.Option("--out-dir", help="Output directory")] = None,
     vars_file: Annotated[
@@ -115,21 +115,21 @@ def build(  # noqa: PLR0912, PLR0915
 
     # Search local (Path) first, then built-in (Traversable)
     bp_text: str | None = None
-    local_bp: Path = roots_l["blueprints"] / f"{blueprint}.yaml"
-    if local_bp.exists():
-        bp_text = local_bp.read_text(encoding="utf-8")
+    local_lo: Path = roots_l["loadouts"] / f"{loadout}.yaml"
+    if local_lo.exists():
+        bp_text = local_lo.read_text(encoding="utf-8")
     else:
-        builtin_bp = roots_b["blueprints"].joinpath(f"{blueprint}.yaml")
-        if builtin_bp.is_file():
-            bp_text = builtin_bp.read_text(encoding="utf-8")
+        builtin_lo = roots_b["loadouts"].joinpath(f"{loadout}.yaml")
+        if builtin_lo.is_file():
+            bp_text = builtin_lo.read_text(encoding="utf-8")
     if bp_text is None:
-        raise typer.BadParameter(f"Blueprint not found: {blueprint}")
+        raise typer.BadParameter(f"Loadout not found: {loadout}")
 
-    bp = Blueprint.model_validate(yaml.safe_load(bp_text))
+    lo = Loadout.model_validate(yaml.safe_load(bp_text))
 
     # Merge variables: blueprint defaults < .headjack/overrides.yml < --vars file
     variables: dict[str, Any] = {}
-    variables.update(bp.variables or {})
+    variables.update(lo.variables or {})
     # Load project-local overrides if present
     local_overrides = cfs.local_roots()["root"] / "overrides.yml"
     if local_overrides.exists():
@@ -153,51 +153,50 @@ def build(  # noqa: PLR0912, PLR0915
             else:
                 variables.update(data)
 
-    # Resolve facets strictly from local first, then built-in
-    facets = []
-    for sel in bp.facets:
+    # Resolve programs strictly from local first, then built-in
+    programs = []
+    for sel in lo.programs:
         facet_id, _, _version = sel.partition("@")
         found = None
         # local first
-        local_facet: Path = roots_l["facets"] / f"{facet_id}.md"
-        if local_facet.exists():
-            found = load_facet(local_facet)
+        local_program: Path = roots_l["programs"] / f"{facet_id}.md"
+        if local_program.exists():
+            found = load_program(local_program)
         else:
-            builtin_facet = roots_b["facets"].joinpath(f"{facet_id}.md")
-            if builtin_facet.is_file():
-                text2 = builtin_facet.read_text(encoding="utf-8")
-                found = load_facet_text(text2)
+            builtin_program = roots_b["programs"].joinpath(f"{facet_id}.md")
+            if builtin_program.is_file():
+                text2 = builtin_program.read_text(encoding="utf-8")
+                found = load_program_text(text2)
         if not found:
-            raise typer.BadParameter(f"Facet not found: {sel}")
+            raise typer.BadParameter(f"Program not found: {sel}")
         # Verify integrity if checksum present (against original body)
         if found.checksum:
             try:
                 verify_checksum(found.body, found.checksum)
             except Exception as e:  # pragma: no cover - defensive
                 raise typer.BadParameter(
-                    f"Checksum failed for facet {found.id}@{found.version}"
+                    f"Checksum failed for program {found.id}@{found.version}"
                 ) from e
         # Apply variable substitution to body
         try:
             found.body = safe_substitute(found.body, variables, allow_unknown=allow_unknown_vars)
         except KeyError as e:
             raise typer.BadParameter(str(e)) from e
-        facets.append(found)
+        programs.append(found)
 
     # Validate requires/conflicts
-    ValidateService().validate_requires_conflicts(facets)
+    ValidateService().validate_requires_conflicts(programs)
 
     # Render
-    rendered = RenderService().render(bp, facets)
-    out_name = sanitize_filename(output or bp.output.filename)
+    rendered = RenderService().render(lo, programs)
+    out_name = sanitize_filename(output or lo.output.filename)
     out_dir = out_dir or Path.cwd()
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / out_name
     out_path.write_text(rendered, encoding="utf-8")
     typer.echo(f"Wrote {out_path}")
     logger.info(
-        "Build complete",
-        extra={"command": "build", "blueprint": blueprint, "output": str(out_path)},
+        "Build complete", extra={"command": "build", "loadout": loadout, "output": str(out_path)}
     )
 
 
@@ -208,12 +207,12 @@ def doctor() -> None:
     typer.echo("Headjack Doctor")
     typer.echo(f"Version: {__version__}")
     typer.echo("Built-in catalog:")
-    typer.echo(f"  facets: {b['facets']}")
-    typer.echo(f"  blueprints: {b['blueprints']}")
+    typer.echo(f"  programs: {b['programs']}")
+    typer.echo(f"  loadouts: {b['loadouts']}")
     typer.echo("Local catalog:")
     typer.echo(f"  root: {local['root']}")
-    typer.echo(f"  facets: {local['facets']}")
-    typer.echo(f"  blueprints: {local['blueprints']}")
+    typer.echo(f"  programs: {local['programs']}")
+    typer.echo(f"  loadouts: {local['loadouts']}")
 
 
 def _load_config() -> dict[str, Any]:
@@ -231,12 +230,12 @@ def _load_config() -> dict[str, Any]:
 def _validate_id(identifier: str) -> None:
     if not re.fullmatch(r"[a-z0-9][a-z0-9\-]*", identifier):
         raise typer.BadParameter(
-            "Facet id must match [a-z0-9][a-z0-9-]* (lowercase, digits, hyphens)"
+            "Program id must match [a-z0-9][a-z0-9-]* (lowercase, digits, hyphens)"
         )
 
 
-def create_facet(  # noqa: PLR0913
-    facet_id: Annotated[str, typer.Argument(help="Facet id (e.g., glossary-acme)")],
+def create_program(  # noqa: PLR0913
+    facet_id: Annotated[str, typer.Argument(help="Program id (e.g., glossary-acme)")],
     title: Annotated[str | None, typer.Option("--title", help="Human-friendly title")] = None,
     version: Annotated[
         str | None, typer.Option("--version", help="Semver version, default 1.0.0")
@@ -248,15 +247,15 @@ def create_facet(  # noqa: PLR0913
     ] = None,
     force: Annotated[bool, typer.Option("--force", help="Overwrite if file exists")] = False,
 ) -> None:
-    """Scaffold a minimal facet in .headjack/facets/ (or --out-dir)."""
+    """Scaffold a minimal program in .headjack/programs/ (or --out-dir)."""
     _validate_id(facet_id)
     cfg = _load_config()
     roots = cfs.local_roots()
-    target_dir = out_dir or roots["facets"]
+    target_dir = out_dir or roots["programs"]
     target_dir.mkdir(parents=True, exist_ok=True)
     path = target_dir / f"{facet_id}.md"
     if path.exists() and not force:
-        raise typer.BadParameter(f"Facet already exists: {path}. Use --force to overwrite.")
+        raise typer.BadParameter(f"Program already exists: {path}. Use --force to overwrite.")
 
     title = title or facet_id.replace("-", " ").title()
     version = version or cfg.get("default_version", "1.0.0")
@@ -276,18 +275,18 @@ def create_facet(  # noqa: PLR0913
     }
     body = (
         f"You can write any Markdown content here.\n\n"
-        f"This facet '{facet_id}' is a starting point.\n"
+        f"This program '{facet_id}' is a starting point.\n"
     )
     content = "---\n" + yaml.safe_dump(front, sort_keys=False).strip() + "\n---\n\n" + body
     path.write_text(content, encoding="utf-8")
-    typer.echo(f"Created facet: {path}")
+    typer.echo(f"Created program: {path}")
 
 
-def import_facet(  # noqa: PLR0913
+def import_program(  # noqa: PLR0913
     source: Annotated[Path, typer.Argument(help="Path to an existing Markdown file")],
     id_: Annotated[
         str | None,
-        typer.Option("--id", help="Facet id to assign (default from frontmatter or filename)"),
+        typer.Option("--id", help="Program id to assign (default from frontmatter or filename)"),
     ] = None,
     version: Annotated[
         str | None, typer.Option("--version", help="Semver version (default 1.0.0)")
@@ -296,23 +295,23 @@ def import_facet(  # noqa: PLR0913
         str | None, typer.Option("--license", help="SPDX license id (default MIT)")
     ] = None,
     out_dir: Annotated[
-        Path | None, typer.Option("--out-dir", help="Output folder for the facet file")
+        Path | None, typer.Option("--out-dir", help="Output folder for the program file")
     ] = None,
     force: Annotated[bool, typer.Option("--force", help="Overwrite if file exists")] = False,
 ) -> None:
-    """Import a Markdown file as a facet under .headjack/facets/ (or --out-dir)."""
+    """Import a Markdown file as a program under .headjack/programs/ (or --out-dir)."""
     if not source.exists():
         raise typer.BadParameter(f"File not found: {source}")
 
     roots = cfs.local_roots()
     cfg = _load_config()
-    target_dir = out_dir or roots["facets"]
+    target_dir = out_dir or roots["programs"]
     target_dir.mkdir(parents=True, exist_ok=True)
 
     text = source.read_text(encoding="utf-8")
     has_front = text.lstrip().startswith("---\n")
 
-    derived_id = (source.stem or "facet").lower().replace("_", "-")
+    derived_id = (source.stem or "program").lower().replace("_", "-")
     facet_id = id_ or derived_id
     _validate_id(facet_id)
 
@@ -350,9 +349,9 @@ def import_facet(  # noqa: PLR0913
 
     out_path = target_dir / f"{facet_id}.md"
     if out_path.exists() and not force:
-        raise typer.BadParameter(f"Facet already exists: {out_path}. Use --force to overwrite.")
+        raise typer.BadParameter(f"Program already exists: {out_path}. Use --force to overwrite.")
     out_path.write_text(content, encoding="utf-8")
-    typer.echo(f"Imported facet: {out_path}")
+    typer.echo(f"Imported program: {out_path}")
 
 
 app.command()(version)
@@ -362,8 +361,8 @@ app.command()(validate)
 app.command()(build)
 app.command()(doctor)
 
-app.command(name="create-facet")(create_facet)
-app.command(name="import-facet")(import_facet)
+app.command(name="create-program")(create_program)
+app.command(name="import-program")(import_program)
 
 if __name__ == "__main__":
     app()

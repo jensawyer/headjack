@@ -1,1 +1,1 @@
-# Built-in catalog package (facets and blueprints)
+# Built-in catalog package (programs and loadouts)

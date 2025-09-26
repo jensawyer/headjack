@@ -3,8 +3,8 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 
-from headjack.domain.facet import Facet
-from headjack.infrastructure.frontmatter_loader import load_facet
+from headjack.domain.program import Program
+from headjack.infrastructure.frontmatter_loader import load_program
 
 
 def local_roots(base: Path | None = None) -> dict[str, Path]:
@@ -12,8 +12,8 @@ def local_roots(base: Path | None = None) -> dict[str, Path]:
     root = base / ".headjack"
     return {
         "root": root,
-        "facets": root / "facets",
-        "blueprints": root / "blueprints",
+        "programs": root / "programs",
+        "loadouts": root / "loadouts",
         "locks": root / "locks",
     }
 
@@ -27,5 +27,5 @@ def iter_local(kind: str, base: Path | None = None) -> Iterator[Path]:
                 yield p
 
 
-def load_local_facets(base: Path | None = None) -> list[Facet]:
-    return [load_facet(p) for p in iter_local("facets", base)]
+def load_local_programs(base: Path | None = None) -> list[Program]:
+    return [load_program(p) for p in iter_local("programs", base)]

@@ -29,7 +29,7 @@ def safe_substitute(text: str, variables: dict[str, str], *, allow_unknown: bool
 def verify_checksum(body: str, expected_hex: str) -> None:
     digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
     if digest != expected_hex:
-        raise ValueError("Checksum mismatch for facet body")
+        raise ValueError("Checksum mismatch for program body")
 
 
 def ensure_within_roots(path: Path, roots: list[Path]) -> Path:

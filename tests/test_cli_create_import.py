@@ -9,10 +9,10 @@ from headjack.cli.main import app
 
 def test_create_facet(tmp_path: Path) -> None:
     runner = CliRunner()
-    out_dir = tmp_path / ".headjack" / "facets"
+    out_dir = tmp_path / ".headjack" / "programs"
     result = runner.invoke(
         app,
-        ["create-facet", "glossary-acme", "--title", "Acme Glossary", "--out-dir", str(out_dir)],
+        ["create-program", "glossary-acme", "--title", "Acme Glossary", "--out-dir", str(out_dir)],
     )
     assert result.exit_code == 0
     facet_path = out_dir / "glossary-acme.md"
@@ -26,9 +26,9 @@ def test_import_facet_without_frontmatter(tmp_path: Path) -> None:
     runner = CliRunner()
     src = tmp_path / "gloss.md"
     src.write_text("# Glossary\n\nTerm: Value\n", encoding="utf-8")
-    out_dir = tmp_path / ".headjack" / "facets"
+    out_dir = tmp_path / ".headjack" / "programs"
     result = runner.invoke(
-        app, ["import-facet", str(src), "--id", "glossary-imported", "--out-dir", str(out_dir)]
+        app, ["import-program", str(src), "--id", "glossary-imported", "--out-dir", str(out_dir)]
     )
     assert result.exit_code == 0
     facet_path = out_dir / "glossary-imported.md"

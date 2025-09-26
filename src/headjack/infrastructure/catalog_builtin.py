@@ -5,8 +5,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from importlib.resources.abc import Traversable
 
-from headjack.domain.facet import Facet
-from headjack.infrastructure.frontmatter_loader import load_facet_text
+from headjack.domain.program import Program
+from headjack.infrastructure.frontmatter_loader import load_program_text
 
 CATALOG_PKG = "headjack.catalog"
 
@@ -14,14 +14,14 @@ CATALOG_PKG = "headjack.catalog"
 @dataclass(frozen=True)
 class BuiltinItem:
     path: Traversable
-    kind: str  # "facet" or "blueprint"
+    kind: str  # "program" or "loadout"
 
 
 def builtin_roots() -> dict[str, Traversable]:
     files = ir.files(CATALOG_PKG)
-    facets = files.joinpath("facets")
-    blueprints = files.joinpath("blueprints")
-    return {"facets": facets, "blueprints": blueprints}
+    programs = files.joinpath("programs")
+    loadouts = files.joinpath("loadouts")
+    return {"programs": programs, "loadouts": loadouts}
 
 
 def iter_builtin(kind: str) -> Iterator[Traversable]:
@@ -33,12 +33,12 @@ def iter_builtin(kind: str) -> Iterator[Traversable]:
                 yield p
 
 
-def load_builtin_facets() -> list[Facet]:
-    items: list[Facet] = []
-    for p in iter_builtin("facets"):
+def load_builtin_programs() -> list[Program]:
+    items: list[Program] = []
+    for p in iter_builtin("programs"):
         try:
             text = p.read_text(encoding="utf-8")
-            items.append(load_facet_text(text))
+            items.append(load_program_text(text))
         except Exception:
             continue
     return items

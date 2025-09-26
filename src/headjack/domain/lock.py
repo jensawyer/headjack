@@ -3,14 +3,14 @@ from __future__ import annotations
 from pydantic import BaseModel
 
 
-class LockedFacet(BaseModel):
+class LockedProgram(BaseModel):
     id: str
     version: str
     checksum: str | None = None
     source: str  # builtin|local|plugin:<name>
 
 
-class BlueprintLock(BaseModel):
-    blueprint_id: str
-    blueprint_version: str
-    facets: list[LockedFacet]
+class LoadoutLock(BaseModel):
+    loadout_id: str
+    loadout_version: str
+    programs: list[LockedProgram]

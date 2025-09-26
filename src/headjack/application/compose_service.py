@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from headjack.domain.facet import Facet
+from headjack.domain.program import Program
 
 
 class ComposeService:
-    def compose(self, facets: list[Facet]) -> str:
+    def compose(self, programs: list[Program]) -> str:
         # Simple deterministic composition: join with separators
         parts: list[str] = []
-        for f in facets:
-            parts.append(f"\n<!-- Facet: {f.id}@{f.version} -->\n")
-            parts.append(f.body.rstrip() + "\n")
+        for pr in programs:
+            parts.append(f"\n<!-- Program: {pr.id}@{pr.version} -->\n")
+            parts.append(pr.body.rstrip() + "\n")
         return "\n".join(parts).lstrip() + "\n"

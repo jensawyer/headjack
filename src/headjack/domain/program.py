@@ -5,14 +5,14 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 
-class FacetInput(BaseModel):
+class ProgramInput(BaseModel):
     type: str = Field(description="Type hint for the variable (string, number, etc.)")
     required: bool = False
     default: Any | None = None
     description: str | None = None
 
 
-class Facet(BaseModel):
+class Program(BaseModel):
     id: str
     version: str
     title: str
@@ -21,9 +21,9 @@ class Facet(BaseModel):
     provides: list[str] = Field(default_factory=list)
     requires: list[str] = Field(default_factory=list)
     conflicts: list[str] = Field(default_factory=list)
-    inputs: dict[str, FacetInput] = Field(default_factory=dict)
+    inputs: dict[str, ProgramInput] = Field(default_factory=dict)
     license: str | None = None
     checksum: str | None = None
 
-    # Raw body content of the facet markdown
+    # Raw body content of the program markdown
     body: str = Field(default="")

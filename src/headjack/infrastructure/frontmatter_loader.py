@@ -6,17 +6,17 @@ from typing import Any
 import frontmatter
 from pydantic import ValidationError
 
-from headjack.domain.facet import Facet
+from headjack.domain.program import Program
 
 
-def load_facet(path: Path) -> Facet:
+def load_program(path: Path) -> Program:
     post = frontmatter.load(path)
     meta = dict(post.metadata or {})
     body: str = post.content or ""
     try:
-        return Facet(**meta, body=body)
+        return Program(**meta, body=body)
     except ValidationError as e:
-        raise ValueError(f"Invalid facet {path}: {e}") from e
+        raise ValueError(f"Invalid program {path}: {e}") from e
 
 
 def parse_frontmatter_only(path: Path) -> tuple[dict[str, Any], str]:
@@ -26,11 +26,11 @@ def parse_frontmatter_only(path: Path) -> tuple[dict[str, Any], str]:
     return meta, body
 
 
-def load_facet_text(text: str) -> Facet:
+def load_program_text(text: str) -> Program:
     post = frontmatter.loads(text)
     meta = dict(post.metadata or {})
     body: str = post.content or ""
     try:
-        return Facet(**meta, body=body)
+        return Program(**meta, body=body)
     except ValidationError as e:
-        raise ValueError(f"Invalid facet from text: {e}") from e
+        raise ValueError(f"Invalid program from text: {e}") from e
