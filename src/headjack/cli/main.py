@@ -82,6 +82,14 @@ def validate(item: Annotated[str, typer.Argument(help="Program or loadout path o
             typer.echo(f"Program OK: {p}")
         elif p.suffix.lower() in (".yaml", ".yml"):
             lo = Loadout.model_validate(yaml.safe_load(p.read_text(encoding="utf-8")))
+            # Also ensure referenced programs can be resolved
+            roots_b = cb.builtin_roots()
+            roots_l = cfs.local_roots()
+            ValidateService().validate_loadout_programs_exist(
+                lo,
+                local_programs_dir=roots_l["programs"],
+                builtin_programs_dir=roots_b["programs"],
+            )
             typer.echo(f"Loadout OK: {lo.id}@{lo.version}")
         else:
             raise typer.BadParameter("Unsupported file type (use .md or .yaml)")
@@ -93,6 +101,14 @@ def validate(item: Annotated[str, typer.Argument(help="Program or loadout path o
             raise typer.BadParameter(f"Unknown item: {item}")
         text = lo_path.read_text(encoding="utf-8")
         lo = Loadout.model_validate(yaml.safe_load(text))
+        # Validate program existence against current catalogs
+        roots_b = cb.builtin_roots()
+        roots_l = cfs.local_roots()
+        ValidateService().validate_loadout_programs_exist(
+            lo,
+            local_programs_dir=roots_l["programs"],
+            builtin_programs_dir=roots_b["programs"],
+        )
         typer.echo(f"Loadout OK: {lo.id}@{lo.version}")
     logger.info("Validated item", extra={"command": "validate", "item": item})
 

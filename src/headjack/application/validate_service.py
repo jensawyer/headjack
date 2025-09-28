@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from importlib.resources.abc import Traversable
+from pathlib import Path
+
+from headjack.domain.loadout import Loadout
 from headjack.domain.program import Program
 
 
@@ -31,3 +35,29 @@ class ValidateService:
                     raise ValueError(
                         f"Conflict: {a.id} conflicts with capability provided by {b.id}"
                     )
+
+    def validate_loadout_programs_exist(
+        self,
+        loadout: Loadout,
+        *,
+        local_programs_dir: Path,
+        builtin_programs_dir: Traversable,
+    ) -> None:
+        """Ensure all program selectors in a loadout can be resolved by id.
+
+        Resolution logic mirrors the build command: prefer local `.headjack/programs/<id>.md`,
+        then fall back to built-in packaged programs.
+        """
+        missing: list[str] = []
+        for sel in loadout.programs:
+            facet_id, _, _version = sel.partition("@")
+            local_path: Path = local_programs_dir / f"{facet_id}.md"
+            if local_path.exists():
+                continue
+            builtin_path = builtin_programs_dir.joinpath(f"{facet_id}.md")
+            if getattr(builtin_path, "is_file", lambda: False)():
+                continue
+            missing.append(sel)
+
+        if missing:
+            raise ValueError("Missing programs referenced by loadout: " + ", ".join(missing))
