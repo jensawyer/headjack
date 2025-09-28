@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from headjack.infrastructure.frontmatter_loader import load_program
+from headjack.core.frontmatter_loader import load_program
 
 
 def test_load_program_from_markdown(tmp_path: Path) -> None:

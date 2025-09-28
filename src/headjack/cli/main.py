@@ -14,10 +14,10 @@ import yaml
 from headjack import __version__
 from headjack.application.render_service import RenderService
 from headjack.application.validate_service import ValidateService
+from headjack.core import catalog_builtin as cb
+from headjack.core import catalog_fs as cfs
+from headjack.core.frontmatter_loader import load_program, load_program_text
 from headjack.domain.loadout import Loadout
-from headjack.infrastructure import catalog_builtin as cb
-from headjack.infrastructure import catalog_fs as cfs
-from headjack.infrastructure.frontmatter_loader import load_program, load_program_text
 from headjack.logging import get_logger
 from headjack.safety import safe_substitute, sanitize_filename, verify_checksum
 

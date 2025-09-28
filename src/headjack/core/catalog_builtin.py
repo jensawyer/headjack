@@ -5,8 +5,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from importlib.resources.abc import Traversable
 
+from headjack.core.frontmatter_loader import load_program_text
 from headjack.domain.program import Program
-from headjack.infrastructure.frontmatter_loader import load_program_text
 
 CATALOG_PKG = "headjack.catalog"
 

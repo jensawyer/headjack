@@ -3,8 +3,8 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 
+from headjack.core.frontmatter_loader import load_program
 from headjack.domain.program import Program
-from headjack.infrastructure.frontmatter_loader import load_program
 
 
 def local_roots(base: Path | None = None) -> dict[str, Path]:

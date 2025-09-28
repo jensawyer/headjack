@@ -14,7 +14,7 @@ def test_build_writes_trace_sidecar_by_default(tmp_path: Path) -> None:
         app,
         [
             "build",
-            "python-fastapi",
+            "python-fastapi-core",
             "-o",
             "AGENTS.md",
             "--out-dir",

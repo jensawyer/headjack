@@ -13,15 +13,17 @@
   - Security: never log secrets; validate external data; pin versions.
   - Documentation: keep README and API docs current; prefer docstrings and typed contracts.
 
-  Build FastAPI services with security, clarity, and observability.
+  Build FastAPI services with clear, typed contracts and maintainable structure.
 
-  - Strict CORS: explicit allowlist; no `*`; avoid credentials unless needed.
-  - Validate models with Pydantic; document with OpenAPI; enforce response models.
-  - Security headers: set a strong default CSP at the ingress; HTTPS only.
-  - Auth: JWT or OIDC; verify `iss`, `exp`, `nbf`, and `aud` claims precisely.
-  - Logging: JSON to stdout; redact Authorization and Cookie headers.
-  - Metrics/Tracing: instrument with OpenTelemetry; emit OTLP to collector.
-  - Deploy: pin container and chart versions; never use `latest`.
+  - Use Pydantic models for request/response; validate and coerce types strictly.
+  - Define routers per bounded context; keep path operations small and focused.
+  - Prefer dependency injection over globals; use `Depends` for services and auth.
+  - Return explicit `response_model` and status codes; avoid leaking internals.
+  - Centralize exception handling with `ExceptionHandler` and problem+json style.
+  - Support graceful startup/shutdown; manage resources via lifespan events.
+  - Use background tasks for non-critical side effects; avoid long requests.
+  - Keep OpenAPI accurate: use tags, summaries, examples; avoid fastapi magic.
+  - Pagination and filtering: stable patterns, validated query params, clear limits.
 
   '''
 # ---
@@ -39,15 +41,17 @@
   - Security: never log secrets; validate external data; pin versions.
   - Documentation: keep README and API docs current; prefer docstrings and typed contracts.
 
-  Build FastAPI services with security, clarity, and observability.
+  Build FastAPI services with clear, typed contracts and maintainable structure.
 
-  - Strict CORS: explicit allowlist; no `*`; avoid credentials unless needed.
-  - Validate models with Pydantic; document with OpenAPI; enforce response models.
-  - Security headers: set a strong default CSP at the ingress; HTTPS only.
-  - Auth: JWT or OIDC; verify `iss`, `exp`, `nbf`, and `aud` claims precisely.
-  - Logging: JSON to stdout; redact Authorization and Cookie headers.
-  - Metrics/Tracing: instrument with OpenTelemetry; emit OTLP to collector.
-  - Deploy: pin container and chart versions; never use `latest`.
+  - Use Pydantic models for request/response; validate and coerce types strictly.
+  - Define routers per bounded context; keep path operations small and focused.
+  - Prefer dependency injection over globals; use `Depends` for services and auth.
+  - Return explicit `response_model` and status codes; avoid leaking internals.
+  - Centralize exception handling with `ExceptionHandler` and problem+json style.
+  - Support graceful startup/shutdown; manage resources via lifespan events.
+  - Use background tasks for non-critical side effects; avoid long requests.
+  - Keep OpenAPI accurate: use tags, summaries, examples; avoid fastapi magic.
+  - Pagination and filtering: stable patterns, validated query params, clear limits.
 
   '''
 # ---
